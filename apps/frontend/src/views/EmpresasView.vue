@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import type { Empresa, EmpresaResumo } from '@moneyapp/models';
 import AppShell from '../components/AppShell.vue';
 import Modal from '../components/modals/Modal.vue';
 import { useConfirmDialog } from '../composables/useConfirmDialog';
-import { useAuthStore } from '../stores/auth';
 import { useEmpresasStore } from '../stores/empresas';
 
 /**
@@ -15,10 +13,6 @@ import { useEmpresasStore } from '../stores/empresas';
  */
 const { confirm } = useConfirmDialog();
 const store = useEmpresasStore();
-const auth = useAuthStore();
-const router = useRouter();
-// O cartão "Pessoal" mostra a foto de perfil do usuário (Configurações → Foto de perfil).
-const fotoPerfil = computed(() => auth.user?.settings?.foto || null);
 const formId = useId();
 
 const mesAtual = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
@@ -65,7 +59,8 @@ type Cartao = EmpresaResumo & { cor: string | null; logo: string | null; maeNome
 const CAMPOS = ['receitas', 'despesas', 'resultado', 'pendentesReceber', 'pendentesPagar', 'saldoContas'] as const;
 
 const cartoes = computed<Cartao[]>(() =>
-  linhas.value.map((l) => {
+  // O pessoal não é empresa: não ganha cartão aqui (fica nas outras telas).
+  linhas.value.filter((l) => l.empresaId).map((l) => {
     const emp = l.empresaId ? store.porId.get(l.empresaId) : undefined;
     let consolidado: EmpresaResumo | null = null;
     if (l.empresaId) {
@@ -171,11 +166,6 @@ async function escolherLogo(e: Event) {
   }
 }
 
-function clicouCartao(id: string | null) {
-  if (id) abrirEdicao(id);
-  else router.push({ name: 'settings' });
-}
-
 async function salvar() {
   if (!nome.value.trim()) {
     erroForm.value = 'Dê um nome para a empresa.';
@@ -248,15 +238,14 @@ async function excluir() {
           v-for="c in cartoes"
           :key="c.empresaId ?? 'pessoal'"
           class="bg-surface-raised border border-surface-border rounded-2xl p-4 space-y-3 cursor-pointer hover:bg-surface-overlay/50 transition-colors"
-          :title="c.empresaId ? undefined : 'Trocar a foto de perfil (Configurações)'"
-          @click="clicouCartao(c.empresaId)"
+          @click="abrirEdicao(c.empresaId)"
         >
           <div class="flex items-center gap-2 min-w-0">
             <span
               class="h-10 w-10 rounded-full shrink-0 overflow-hidden border-2 flex items-center justify-center bg-surface-overlay text-fg font-semibold text-sm"
               :style="{ borderColor: c.cor ?? 'var(--tw-border-opacity, rgb(0 0 0 / .1))' }"
             >
-              <img v-if="c.empresaId ? c.logo : fotoPerfil" :src="(c.empresaId ? c.logo : fotoPerfil) ?? ''" alt="" class="h-full w-full object-contain" :class="c.empresaId ? 'p-0.5 bg-white' : '!object-cover'" />
+              <img v-if="c.logo" :src="c.logo" alt="" class="h-full w-full object-contain p-0.5 bg-white" />
               <template v-else>{{ c.nome.charAt(0).toUpperCase() }}</template>
             </span>
             <h2 class="font-semibold text-fg truncate">{{ c.nome }}</h2>
