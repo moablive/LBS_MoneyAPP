@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import type { Empresa, EmpresaResumo } from '@moneyapp/models';
 import AppShell from '../components/AppShell.vue';
 import Modal from '../components/modals/Modal.vue';
 import { useConfirmDialog } from '../composables/useConfirmDialog';
+import { useAuthStore } from '../stores/auth';
 import { useEmpresasStore } from '../stores/empresas';
 
 /**
@@ -13,6 +15,10 @@ import { useEmpresasStore } from '../stores/empresas';
  */
 const { confirm } = useConfirmDialog();
 const store = useEmpresasStore();
+const auth = useAuthStore();
+const router = useRouter();
+// O cartão "Pessoal" mostra a foto de perfil do usuário (Configurações → Foto de perfil).
+const fotoPerfil = computed(() => auth.user?.settings?.foto || null);
 const formId = useId();
 
 const mesAtual = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
@@ -54,7 +60,7 @@ function descendentes(id: string): string[] {
   return filhas.flatMap((f) => [f, ...descendentes(f)]);
 }
 
-type Cartao = EmpresaResumo & { cor: string | null; maeNome: string | null; consolidado: EmpresaResumo | null };
+type Cartao = EmpresaResumo & { cor: string | null; logo: string | null; maeNome: string | null; consolidado: EmpresaResumo | null };
 
 const CAMPOS = ['receitas', 'despesas', 'resultado', 'pendentesReceber', 'pendentesPagar', 'saldoContas'] as const;
 
@@ -75,6 +81,7 @@ const cartoes = computed<Cartao[]>(() =>
     return {
       ...l,
       cor: emp?.cor ?? null,
+      logo: emp?.logo ?? null,
       maeNome: emp?.parentId ? store.nomeDe(emp.parentId) : null,
       consolidado,
     };
@@ -87,6 +94,8 @@ const editando = ref<Empresa | null>(null);
 const nome = ref('');
 const cnpj = ref('');
 const cor = ref('#a3e635');
+const logo = ref<string | null>(null);
+const entradaLogo = ref<HTMLInputElement | null>(null);
 const parentId = ref<string | null>(null);
 const salvando = ref(false);
 const erroForm = ref<string | null>(null);
@@ -102,6 +111,7 @@ function abrirNova() {
   nome.value = '';
   cnpj.value = '';
   cor.value = '#a3e635';
+  logo.value = null;
   parentId.value = null;
   erroForm.value = null;
   showForm.value = true;
@@ -113,9 +123,57 @@ function abrirEdicao(id: string | null) {
   nome.value = e.nome;
   cnpj.value = e.cnpj ?? '';
   cor.value = e.cor ?? '#a3e635';
+  logo.value = e.logo ?? null;
   parentId.value = e.parentId;
   erroForm.value = null;
   showForm.value = true;
+}
+
+const LADO_LOGO = 256;
+
+/** Reduz o logo para caber em 256 px (sem cortar: mantém a proporção) em WebP, antes de subir. */
+function reduzLogo(arquivo: File): Promise<string> {
+  return new Promise((ok, falha) => {
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const escala = Math.min(1, LADO_LOGO / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * escala));
+      c.height = Math.max(1, Math.round(img.naturalHeight * escala));
+      const ctx = c.getContext('2d');
+      if (!ctx) return falha(new Error('canvas'));
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const webp = c.toDataURL('image/webp', 0.9);
+      ok(webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem')); };
+    img.src = url;
+  });
+}
+
+async function escolherLogo(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const arquivo = input.files?.[0];
+  input.value = '';
+  if (!arquivo) return;
+  erroForm.value = null;
+  if (!arquivo.type.startsWith('image/')) {
+    erroForm.value = 'Escolha uma imagem.';
+    return;
+  }
+  try {
+    logo.value = await reduzLogo(arquivo);
+  } catch {
+    erroForm.value = 'Não deu para ler essa imagem. Tente outra.';
+  }
+}
+
+function clicouCartao(id: string | null) {
+  if (id) abrirEdicao(id);
+  else router.push({ name: 'settings' });
 }
 
 async function salvar() {
@@ -129,6 +187,7 @@ async function salvar() {
     nome: nome.value.trim(),
     cnpj: cnpj.value.trim() || null,
     cor: cor.value || null,
+    logo: logo.value,
     parentId: parentId.value,
   };
   try {
@@ -188,12 +247,18 @@ async function excluir() {
         <article
           v-for="c in cartoes"
           :key="c.empresaId ?? 'pessoal'"
-          class="bg-surface-raised border border-surface-border rounded-2xl p-4 space-y-3"
-          :class="c.empresaId ? 'cursor-pointer hover:bg-surface-overlay/50 transition-colors' : ''"
-          @click="abrirEdicao(c.empresaId)"
+          class="bg-surface-raised border border-surface-border rounded-2xl p-4 space-y-3 cursor-pointer hover:bg-surface-overlay/50 transition-colors"
+          :title="c.empresaId ? undefined : 'Trocar a foto de perfil (Configurações)'"
+          @click="clicouCartao(c.empresaId)"
         >
           <div class="flex items-center gap-2 min-w-0">
-            <span class="h-3 w-3 rounded-full shrink-0 border border-surface-border" :style="{ background: c.cor ?? 'transparent' }" />
+            <span
+              class="h-10 w-10 rounded-full shrink-0 overflow-hidden border-2 flex items-center justify-center bg-surface-overlay text-fg font-semibold text-sm"
+              :style="{ borderColor: c.cor ?? 'var(--tw-border-opacity, rgb(0 0 0 / .1))' }"
+            >
+              <img v-if="c.empresaId ? c.logo : fotoPerfil" :src="(c.empresaId ? c.logo : fotoPerfil) ?? ''" alt="" class="h-full w-full object-contain" :class="c.empresaId ? 'p-0.5 bg-white' : '!object-cover'" />
+              <template v-else>{{ c.nome.charAt(0).toUpperCase() }}</template>
+            </span>
             <h2 class="font-semibold text-fg truncate">{{ c.nome }}</h2>
             <span v-if="c.maeNome" class="text-[10px] uppercase tracking-wide text-muted truncate">de {{ c.maeNome }}</span>
             <span v-if="c.qtdPendentes > 0" class="ml-auto shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-lime/20 text-fg">
@@ -233,6 +298,22 @@ async function excluir() {
           <input :id="formId + '-nome'" v-model="nome" required maxlength="120"
                  class="w-full bg-surface-overlay border border-surface-border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/60" />
         </label>
+        <div class="flex items-center gap-4">
+          <span class="h-16 w-16 rounded-full shrink-0 overflow-hidden border border-surface-border bg-surface-overlay flex items-center justify-center text-muted text-xl font-semibold">
+            <img v-if="logo" :src="logo" alt="Logo da empresa" class="h-full w-full object-contain p-1 bg-white" />
+            <template v-else>{{ (nome.trim().charAt(0) || '?').toUpperCase() }}</template>
+          </span>
+          <div class="min-w-0">
+            <span class="text-xs uppercase tracking-wide text-muted">Logo da empresa</span>
+            <div class="flex flex-wrap gap-2 mt-1">
+              <button type="button" class="px-3 py-2 rounded-xl text-sm font-medium bg-accent hover:bg-accent/90 text-white transition-colors" @click="entradaLogo?.click()">
+                {{ logo ? 'Trocar logo' : 'Cadastrar logo' }}
+              </button>
+              <button v-if="logo" type="button" class="px-3 py-2 rounded-xl text-sm text-muted hover:text-expense" @click="logo = null">Remover</button>
+            </div>
+            <input ref="entradaLogo" type="file" accept="image/*" class="hidden" @change="escolherLogo" />
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <label :for="formId + '-cnpj'" class="block space-y-1">
             <span class="text-xs uppercase tracking-wide text-muted">CNPJ (opcional)</span>

@@ -60,6 +60,8 @@ export const empresas = pgTable(
     nome: varchar("nome", { length: 120 }).notNull(),
     cnpj: varchar("cnpj", { length: 18 }),
     cor: varchar("cor", { length: 9 }),
+    // Logo da empresa: data URL de imagem (reduzida no navegador). Nulo = só a bolinha da cor.
+    logo: text("logo"),
     parentId: uuid("parent_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()

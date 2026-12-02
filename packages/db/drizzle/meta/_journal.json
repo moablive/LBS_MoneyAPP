@@ -36,6 +36,13 @@
       "when": 1795564800000,
       "tag": "0004_registro_voz",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796169600000,
+      "tag": "0005_empresa_logo",
+      "breakpoints": true
     }
   ]
 }

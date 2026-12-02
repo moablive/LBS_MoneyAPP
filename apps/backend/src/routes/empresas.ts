@@ -79,6 +79,7 @@ empresasRouter.post('/', validate(createEmpresaSchema), async (req, res, next) =
         nome: body.nome,
         cnpj: body.cnpj ?? null,
         cor: body.cor ?? null,
+        logo: body.logo ?? null,
         parentId: body.parentId ?? null,
       })
       .onConflictDoNothing()
@@ -108,6 +109,7 @@ empresasRouter.patch('/:id', validate(updateEmpresaSchema), async (req, res, nex
     if (body.nome !== undefined) patch.nome = body.nome;
     if (body.cnpj !== undefined) patch.cnpj = body.cnpj;
     if (body.cor !== undefined) patch.cor = body.cor;
+    if (body.logo !== undefined) patch.logo = body.logo;
     if (body.parentId !== undefined) patch.parentId = body.parentId;
     if (Object.keys(patch).length === 0) {
       res.status(400).json({ error: 'nada_para_mudar' });

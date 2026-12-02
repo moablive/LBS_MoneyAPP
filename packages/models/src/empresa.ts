@@ -7,6 +7,7 @@ export const createEmpresaSchema = z
     cnpj: z.string().trim().max(18).nullish(),
     cor: z.string().trim().regex(/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/u).nullish(),
     parentId: z.string().uuid().nullish(),
+    logo: z.string().max(600_000).regex(/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/u).nullish(),
   })
   .strict();
 export type CreateEmpresaInput = z.infer<typeof createEmpresaSchema>;
@@ -22,6 +23,7 @@ export interface Empresa {
   nome: string;
   cnpj: string | null;
   cor: string | null;
+  logo: string | null;
   parentId: string | null;
   createdAt?: string;
 }
