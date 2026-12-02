@@ -32,3 +32,6 @@ apps/backend/drizzle/_journal/
 # cada varredura, escondendo achado de verdade no meio do ruido.
 .pnpm-store/
 
+
+# Rust
+target/
