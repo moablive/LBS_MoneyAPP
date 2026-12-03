@@ -47,8 +47,26 @@ pub fn build_app(state: AppState) -> Router {
         .with_state(state)
 }
 
+/// `moneyapp-backend --health`: usado pelo healthcheck do Docker (a imagem não tem curl). Sai 0 se /health responde 200.
+async fn checar_saude() -> anyhow::Result<()> {
+    let porta = std::env::var("PORT").unwrap_or_else(|_| "3000".into());
+    let r = reqwest::Client::new()
+        .get(format!("http://127.0.0.1:{porta}/health"))
+        .timeout(Duration::from_secs(4))
+        .send()
+        .await?;
+    anyhow::ensure!(r.status().is_success(), "health respondeu {}", r.status());
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if std::env::args().any(|a| a == "--health") {
+        return checar_saude().await.map_err(|e| {
+            eprintln!("{e}");
+            e
+        });
+    }
     let _ = dotenvy::dotenv();
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
