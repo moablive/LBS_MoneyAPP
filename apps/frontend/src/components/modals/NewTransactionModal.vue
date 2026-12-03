@@ -2,14 +2,14 @@
 import { nomeDaConta } from '../../utils/conta';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useMediaQuery } from '@vueuse/core';
-import { api, fileToBase64 } from '@moneyapp/api-client';
-import type { CreateTransactionInput, Receipt, TransactionType, Category, Account } from '@moneyapp/models';
+import { api, fileToBase64 } from '../../api-client';
+import type { CreateTransactionInput, Receipt, TransactionType, Category, Account } from '../../models';
 import Modal from './Modal.vue';
 import { getLocalYMDHM, formatLocalYMDHM } from '../../utils/date';
 import { useEmpresasStore } from '../../stores/empresas';
 
 import { useAuthStore } from '../../stores/auth';
-import type { Transaction } from '@moneyapp/models';
+import type { Transaction } from '../../models';
 
 const authStore = useAuthStore();
 const open = defineModel<boolean>('open', { default: false });

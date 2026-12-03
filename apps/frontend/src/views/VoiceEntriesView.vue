@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import EmptyState from '../components/EmptyState.vue';
 import { useConfirmDialog } from '../composables/useConfirmDialog';
 import { nomeDaConta } from '../utils/conta';
-import type { Account, Category } from '@moneyapp/models';
+import type { Account, Category } from '../models';
 
 /**
  * Registro por voz (25/11/2026): contas ditas ao bot do Telegram. Ficam aqui, sem categoria

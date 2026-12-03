@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue';
 import Modal from './Modal.vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../../api-client';
 import { PhotoIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps<{

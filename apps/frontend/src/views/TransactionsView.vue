@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { nomeDaConta } from '../utils/conta';
 import { computed, onMounted, onUnmounted, ref, shallowRef, triggerRef, watch } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import NewTransactionModal from '../components/modals/NewTransactionModal.vue';
 import TransactionDetailsModal from '../components/modals/TransactionDetailsModal.vue';
 import AiImportModal from '../components/modals/AiImportModal.vue';
 import { BuildingLibraryIcon as Landmark, CheckCircleIcon as CheckCircle2, ClockIcon as Clock, PaperClipIcon as Paperclip, ShareIcon, SparklesIcon as Sparkles } from '@heroicons/vue/24/outline';
-import { sharesClient } from '@moneyapp/api-client';
-import type { TransactionType, Transaction, Account, Category } from '@moneyapp/models';
+import { sharesClient } from '../api-client';
+import type { TransactionType, Transaction, Account, Category } from '../models';
 import { useConfirmDialog } from '../composables/useConfirmDialog';
 import { useEmpresasStore } from '../stores/empresas';
 

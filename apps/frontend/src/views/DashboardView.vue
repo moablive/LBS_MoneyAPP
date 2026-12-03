@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, defineAsyncComponent, onUnmounted } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import DashboardKPIs from '../components/dashboard/DashboardKPIs.vue';
 import DashboardAccounts from '../components/dashboard/DashboardAccounts.vue';
@@ -9,7 +9,7 @@ import DashboardCategories from '../components/dashboard/DashboardCategories.vue
 import DashboardUpcoming from '../components/dashboard/DashboardUpcoming.vue';
 import DashboardMensalidades from '../components/dashboard/DashboardMensalidades.vue';
 import Modal from '../components/modals/Modal.vue';
-import type { CategoryRankingResponse, DashboardSummaryResponse, SpendingEvolutionResponse } from '@moneyapp/models';
+import type { CategoryRankingResponse, DashboardSummaryResponse, SpendingEvolutionResponse } from '../models';
 
 // Lazy-load the modal so it's not in the initial bundle
 const NewAccountModal = defineAsyncComponent(() => import('../components/modals/NewAccountModal.vue'));

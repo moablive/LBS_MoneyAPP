@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import EmptyState from '../components/EmptyState.vue';
-import type { CategoryRankingResponse, CategoryEvolutionResponse } from '@moneyapp/models';
+import type { CategoryRankingResponse, CategoryEvolutionResponse } from '../models';
 import {
   Chart as ChartJS,
   CategoryScale,

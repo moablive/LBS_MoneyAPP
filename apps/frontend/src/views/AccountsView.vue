@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import NewAccountModal from '../components/modals/NewAccountModal.vue';
 import SeloPessoa from '../components/SeloPessoa.vue';
@@ -11,7 +11,7 @@ import { useConfirmDialog } from '../composables/useConfirmDialog';
 import { useEmpresasStore } from '../stores/empresas';
 
 const { confirm } = useConfirmDialog();
-import type { AccountType, Account } from '@moneyapp/models';
+import type { AccountType, Account } from '../models';
 
 const items = shallowRef<Account[]>([]);
 // Cartões na seção de baixo da mesma tela (05/11/2026, pedido do dono: um lugar para todas as contas, outro para todos os cartões).

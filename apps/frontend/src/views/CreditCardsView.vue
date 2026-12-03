@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import NewAccountModal from '../components/modals/NewAccountModal.vue';
 import PayInvoiceModal from '../components/modals/PayInvoiceModal.vue';
@@ -12,7 +12,7 @@ import { useEmpresasStore } from '../stores/empresas';
 import { useConfirmDialog } from '../composables/useConfirmDialog';
 
 const { confirm } = useConfirmDialog();
-import type { Account, Category } from '@moneyapp/models';
+import type { Account, Category } from '../models';
 
 const items = shallowRef<Account[]>([]);
 const categories = shallowRef<Category[]>([]);

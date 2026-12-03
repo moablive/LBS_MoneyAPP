@@ -2,12 +2,12 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { refDebounced } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import LoanModal from '../components/modals/LoanModal.vue';
 import LoansDashboard from '../components/loans/LoansDashboard.vue';
 import { PaperClipIcon as Paperclip, CheckCircleIcon as CheckCircle2, ClockIcon as Clock } from '@heroicons/vue/24/outline';
-import type { LoanSummaryResponse, LoanItem } from '@moneyapp/models';
+import type { LoanSummaryResponse, LoanItem } from '../models';
 
 const route = useRoute();
 const router = useRouter();
@@ -23,7 +23,7 @@ const showModal = ref(false);
 const loanToEdit = ref<LoanItem | null>(null);
 const loans = shallowRef<LoanItem[]>([]);
 
-const accounts = ref<import('@moneyapp/models').Account[]>([]);
+const accounts = ref<import('../models').Account[]>([]);
 const accountsMap = computed(() => new Map(accounts.value.map(a => [a.id, a])));
 
 async function loadData() {
@@ -31,7 +31,7 @@ async function loadData() {
   try {
     const [summaryData, accs] = await Promise.all([
       api.get<LoanSummaryResponse>('/loans/summary'),
-      api.get<import('@moneyapp/models').Account[]>('/accounts').catch(() => [])
+      api.get<import('../models').Account[]>('/accounts').catch(() => [])
     ]);
     data.value = summaryData;
     loans.value = summaryData.items;

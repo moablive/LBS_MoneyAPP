@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue';
-import type { Empresa, EmpresaResumo } from '@moneyapp/models';
+import type { Empresa, EmpresaResumo } from '../models';
 import AppShell from '../components/AppShell.vue';
 import Modal from '../components/modals/Modal.vue';
 import { useConfirmDialog } from '../composables/useConfirmDialog';

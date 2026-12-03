@@ -6,8 +6,8 @@ import SegurancaConta from '../components/SegurancaConta.vue';
 import FotoPerfilCard from '../components/FotoPerfilCard.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { api } from '@moneyapp/api-client';
-import type { Account } from '@moneyapp/models';
+import { api } from '../api-client';
+import type { Account } from '../models';
 import { useAuthStore, hubCliente } from '../stores/auth';
 import { usePush } from '../composables/usePush';
 

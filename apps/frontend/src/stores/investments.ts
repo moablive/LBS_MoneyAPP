@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { investmentsApi } from '@moneyapp/api-client';
-import { type Investment, type InvestmentSummary, type CreateInvestmentPayload } from '@moneyapp/models';
+import { investmentsApi } from '../api-client';
+import { type Investment, type InvestmentSummary, type CreateInvestmentPayload } from '../models';
 
 export const useInvestmentsStore = defineStore('investments', () => {
   const items = ref<Investment[]>([]);

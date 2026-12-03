@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, useId, computed } from 'vue';
-import { api, fileToBase64 } from '@moneyapp/api-client';
-import type { AccountType, CreateAccountInput, Account } from '@moneyapp/models';
+import { api, fileToBase64 } from '../../api-client';
+import type { AccountType, CreateAccountInput, Account } from '../../models';
 import Modal from './Modal.vue';
 import { useEmpresasStore } from '../../stores/empresas';
 

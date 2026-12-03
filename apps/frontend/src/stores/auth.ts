@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
-import type { User, PersistedState } from '@moneyapp/models';
+import type { User, PersistedState } from '../models';
 import { createHubAuth, type HubStorage } from '../lib/hubAuthClient';
 import { createHubPasskey, biometriaDoAparelho, type HubPasskey } from '../lib/hubPasskeyClient';
 import { createCofreEntrada, type EntradaCofre } from '../lib/cofreEntrada';

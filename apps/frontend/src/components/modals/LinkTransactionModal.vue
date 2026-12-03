@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../../api-client';
 import { useConfirmDialog } from '../../composables/useConfirmDialog';
 
 const open = defineModel<boolean>('open', { default: false });

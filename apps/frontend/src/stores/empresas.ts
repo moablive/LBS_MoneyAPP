@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { api } from '@moneyapp/api-client';
-import type { CreateEmpresaInput, Empresa, EmpresaResumo, UpdateEmpresaInput } from '@moneyapp/models';
+import { api } from '../api-client';
+import type { CreateEmpresaInput, Empresa, EmpresaResumo, UpdateEmpresaInput } from '../models';
 
 /**
  * Empresas do dono (Moab Corp, Astral Wave, Conselho Ômega…). Conta e

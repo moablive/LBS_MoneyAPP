@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { sharesClient } from '@moneyapp/api-client';
-import type { Transaction } from '@moneyapp/models';
+import { sharesClient } from '../api-client';
+import type { Transaction } from '../models';
 import { BuildingLibraryIcon as Landmark, LockClosedIcon as Lock, PaperClipIcon as Paperclip, XMarkIcon as XMark } from '@heroicons/vue/24/outline';
 
 const route = useRoute();

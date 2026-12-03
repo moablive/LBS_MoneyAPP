@@ -2,7 +2,7 @@
 import { ref, shallowRef, onMounted, computed } from 'vue';
 import { XMarkIcon as X, ArrowTrendingUpIcon as TrendingUp, ArrowDownTrayIcon as Download, ArrowUpTrayIcon as Upload } from '@heroicons/vue/24/outline';
 import Modal from './Modal.vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../../api-client';
 import { useInvestmentsStore } from '../../stores/investments';
 import {
   Chart as ChartJS,

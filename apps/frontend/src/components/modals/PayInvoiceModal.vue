@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nomeDaConta } from '../../utils/conta';
 import { computed, ref, watch } from 'vue';
-import { api, fileToBase64 } from '@moneyapp/api-client';
-import type { Account, Category, Receipt, PayInvoiceInput } from '@moneyapp/models';
+import { api, fileToBase64 } from '../../api-client';
+import type { Account, Category, Receipt, PayInvoiceInput } from '../../models';
 import { useAuthStore } from '../../stores/auth';
 import Modal from './Modal.vue';
 

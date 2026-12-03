@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { RouterLink, useRouter, useRoute } from 'vue-router';
-import { api } from '@moneyapp/api-client';
-import type { Account, SubscriptionSummaryResponse, LoanSummaryResponse } from '@moneyapp/models';
+import { api } from '../api-client';
+import type { Account, SubscriptionSummaryResponse, LoanSummaryResponse } from '../models';
 import { useAuthStore } from '../stores/auth';
 import { useTheme } from '../composables/useTheme';
 import NewTransactionModal from './modals/NewTransactionModal.vue';

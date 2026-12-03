@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nomeDaConta } from '../../utils/conta';
 import { ref, watch, computed } from 'vue';
-import { api } from '@moneyapp/api-client';
-import type { Account, Category } from '@moneyapp/models';
+import { api } from '../../api-client';
+import type { Account, Category } from '../../models';
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ close: [], success: [] }>();

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { nomeDaConta } from '../../utils/conta';
 import { ref, watch, onMounted, computed } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../../api-client';
 import { useConfirmDialog } from '../../composables/useConfirmDialog';
 import { onKeyStroke } from '@vueuse/core';
-import type { CreateSubscriptionInput, SubscriptionItem, UpdateSubscriptionInput, Account } from '@moneyapp/models';
+import type { CreateSubscriptionInput, SubscriptionItem, UpdateSubscriptionInput, Account } from '../../models';
 
 onKeyStroke('Escape', (e) => {
   if (show.value) {

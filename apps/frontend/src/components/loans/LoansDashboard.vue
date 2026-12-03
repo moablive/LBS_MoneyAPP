@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { LoanSummaryResponse, LoanItem } from '@moneyapp/models';
+import type { LoanSummaryResponse, LoanItem } from '../../models';
 
 /**
  * Painel inicial dos Empréstimos (05/11/2026, pedido do dono): tudo junto numa tela só —

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import QRCode from 'qrcode';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 
 /**
  * Vínculo híbrido do Telegram: o PC autentica, o chat só recebe o vínculo.

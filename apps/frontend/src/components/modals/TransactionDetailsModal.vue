@@ -4,7 +4,7 @@ import { CheckCircleIcon as CheckCircle2, ClockIcon as Clock, BuildingLibraryIco
 import Modal from './Modal.vue';
 import { useAuthStore } from '../../stores/auth';
 
-import type { Transaction } from '@moneyapp/models';
+import type { Transaction } from '../../models';
 
 const open = defineModel<boolean>('open', { default: false });
 const props = defineProps<{

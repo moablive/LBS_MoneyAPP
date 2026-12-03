@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { api } from '@moneyapp/api-client';
-import type { CreateCategoryInput, CategoryType, Category } from '@moneyapp/models';
+import { api } from '../../api-client';
+import type { CreateCategoryInput, CategoryType, Category } from '../../models';
 import Modal from './Modal.vue';
 import { useConfirmDialog } from '../../composables/useConfirmDialog';
 

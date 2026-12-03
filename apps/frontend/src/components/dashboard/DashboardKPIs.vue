@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { DashboardSummaryResponse, SpendingEvolutionResponse } from '@moneyapp/models';
+import type { DashboardSummaryResponse, SpendingEvolutionResponse } from '../../models';
 import Sparkline from '../Sparkline.vue';
 
 /**

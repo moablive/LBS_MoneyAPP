@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import NewCategoryModal from '../components/modals/NewCategoryModal.vue';
 import EmptyState from '../components/EmptyState.vue';
-import type { Category } from '@moneyapp/models';
+import type { Category } from '../models';
 
 const items = shallowRef<Category[]>([]);
 const loading = ref(true);

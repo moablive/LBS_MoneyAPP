@@ -137,6 +137,8 @@ moneyapp/
 │   │   │   │   ├── LoanModal             # Formulário de empréstimo
 │   │   │   │   └── PiggyBankDetails      # Detalhes de cofrinhos / metas
 │   │   │   ├── 📂 data/           # Dados estáticos (registry de bancos, etc.)
+│   │   │   ├── 📂 api-client/     # Cliente HTTP da API (era packages/api-client)
+│   │   │   ├── 📂 models/         # Schemas Zod e tipos TypeScript (era packages/models)
 │   │   │   ├── 📂 stores/         # Pinia stores
 │   │   │   │   ├── auth.ts               # Autenticação + JWT
 │   │   │   │   ├── investments.ts        # CRUD investimentos
@@ -166,10 +168,6 @@ moneyapp/
 │   └── 📂 bot-rs/                # Bot do Telegram em Rust (teloxide) — lbs_moneyapp_bot
 │
 ├── 📂 db/migrations/             # SQL aplicado por `moneyapp-backend --migrate`
-├── 📂 packages/
-│   ├── 📂 api-client/            # Cliente HTTP do front
-│   └── 📂 models/                # Schemas Zod e tipos TypeScript do front
-│
 ├── Cargo.toml                    # Workspace Rust (backend-rs + bot-rs)
 ├── docker-compose.yml            # 3 serviços (backend + frontend + bot)
 ├── pnpm-workspace.yaml
@@ -495,7 +493,7 @@ Vite troca o módulo no navegador sem recarregar a página.
   `node_modules` ganha um **volume anônimo** que o protege. Sem isso o
   `node_modules` do host cobriria o do container — e o do host foi resolvido
   para outra plataforma, então o Vite morre no boot. **Workspace novo em
-  `apps/` ou `packages/` exige linha nova na âncora `x-hot-reload`.**
+  `apps/` exige linha nova na âncora `x-hot-reload`.**
 - **Imagem com nome próprio** (sufixo `-dev`): sem isso o compose reaproveita a
   imagem de produção já tagueada com o mesmo nome, ignora o `target:` e o
   container sobe com o nginx, morrendo em `pnpm: not found`.

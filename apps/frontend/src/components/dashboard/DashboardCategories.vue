@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { CategoryRankingResponse } from '@moneyapp/models';
+import type { CategoryRankingResponse } from '../../models';
 import {
   Chart as ChartJS,
   RadialLinearScale,

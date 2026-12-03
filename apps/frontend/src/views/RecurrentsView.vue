@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { api } from '@moneyapp/api-client';
+import { api } from '../api-client';
 import AppShell from '../components/AppShell.vue';
 import SubscriptionModal from '../components/modals/SubscriptionModal.vue';
-import type { SubscriptionSummaryResponse, SubscriptionItem } from '@moneyapp/models';
+import type { SubscriptionSummaryResponse, SubscriptionItem } from '../models';
 
 const data = ref<SubscriptionSummaryResponse | null>(null);
 const loading = ref(true);

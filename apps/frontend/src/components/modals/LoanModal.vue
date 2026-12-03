@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nomeDaConta } from '../../utils/conta';
 import { ref, watch, computed } from 'vue';
-import { api, fileToBase64 } from '@moneyapp/api-client';
-import type { LoanItem, Account, Category } from '@moneyapp/models';
+import { api, fileToBase64 } from '../../api-client';
+import type { LoanItem, Account, Category } from '../../models';
 import { useAuthStore } from '../../stores/auth';
 import { useConfirmDialog } from '../../composables/useConfirmDialog';
 import { onKeyStroke } from '@vueuse/core';
