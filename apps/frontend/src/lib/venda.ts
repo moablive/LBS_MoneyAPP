@@ -96,7 +96,7 @@ export async function salvarCliente(dados: {
 
 // ── CPF / CNPJ ──────────────────────────────────────────────────────────────
 // A mesma conferência dos dígitos verificadores que o backend faz
-// (apps/backend/src/routes/clientes.ts); aqui é só para avisar antes de enviar.
+// (apps/backend-rs/src/routes/clientes.rs); aqui é só para avisar antes de enviar.
 const repetido = (d: string) => /^(\d)\1+$/.test(d);
 
 function cpfValido(d: string): boolean {

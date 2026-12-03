@@ -17,6 +17,7 @@ ENV RUST_LOG=info
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /moneyapp-backend /usr/local/bin/moneyapp-backend
+COPY db/migrations /app/migrations
 EXPOSE 3000
 USER nobody
 CMD ["moneyapp-backend"]

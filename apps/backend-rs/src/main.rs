@@ -1,6 +1,7 @@
 mod auth;
 mod config;
 mod error;
+mod migrate;
 mod routes;
 mod services;
 mod state;
@@ -77,6 +78,10 @@ async fn main() -> anyhow::Result<()> {
         .idle_timeout(Duration::from_secs(30))
         .connect(&cfg.database_url)
         .await?;
+    if std::env::args().any(|a| a == "--migrate") {
+        let pasta = std::env::var("MIGRATIONS_DIR").unwrap_or_else(|_| "/app/migrations".into());
+        return migrate::rodar(&db, std::path::Path::new(&pasta)).await;
+    }
     let port = cfg.port;
     let state = AppState { db, cfg: Arc::new(cfg), http: reqwest::Client::new(), piso_cache: Arc::new(Mutex::new(HashMap::new())) };
     let app = build_app(state);

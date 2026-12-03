@@ -1,0 +1,7 @@
+# Usado pelo BuildKit com apps/bot-rs/Dockerfile (contexto = raiz do repositório).
+**
+!Cargo.toml
+!Cargo.lock
+!apps/backend-rs/Cargo.toml
+!apps/bot-rs/Cargo.toml
+!apps/bot-rs/src

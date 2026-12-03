@@ -44,10 +44,9 @@
 </td>
 <td>
 
-![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node_20-339933?style=flat-square&logo=nodedotjs&logoColor=white)
-![Drizzle](https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logoColor=black)
-![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
+![axum](https://img.shields.io/badge/axum-0.8-8A63D2?style=flat-square)
+![sqlx](https://img.shields.io/badge/sqlx-PostgreSQL-336791?style=flat-square)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![LoginHUB](https://img.shields.io/badge/LoginHUB-7A8499?style=flat-square)
 
@@ -153,25 +152,24 @@ moneyapp/
 │   │   │   └── router.ts          # Vue Router + auth guard
 │   │   └── Dockerfile
 │   │
-│   ├── 📂 backend/               # API Express
+│   ├── 📂 backend-rs/            # API em Rust (axum + sqlx) — lbs_moneyapp_backend
 │   │   ├── 📂 src/
-│   │   │   ├── 📂 bootstrap/      # Inicialização (master user, etc.)
-│   │   │   ├── 📂 config/         # Variáveis de ambiente tipadas
-│   │   │   ├── 📂 middleware/     # Auth, error handler, helmet
-│   │   │   ├── 📂 routes/         # Endpoints REST agrupados por domínio
-│   │   │   ├── 📂 services/       # Lógica de negócio
-│   │   │   ├── app.ts             # Express app setup
-│   │   │   └── server.ts          # HTTP server entrypoint
+│   │   │   ├── 📂 routes/         # Endpoints REST, um módulo por domínio
+│   │   │   ├── 📂 services/       # Lógica compartilhada (saldos, transações, investimentos)
+│   │   │   ├── auth.rs            # JWT do LoginHUB, chave de serviço e consumidores
+│   │   │   ├── config.rs          # Variáveis de ambiente
+│   │   │   └── main.rs            # Servidor, `--health` e `--migrate`
+│   │   ├── PORTING.md             # Como o porte do Node foi feito e testado
 │   │   └── Dockerfile
 │   │
-│   └── 📂 bot/               # Telegram Bot (lbs_moneyapp_bot)
+│   └── 📂 bot-rs/                # Bot do Telegram em Rust (teloxide) — lbs_moneyapp_bot
 │
+├── 📂 db/migrations/             # SQL aplicado por `moneyapp-backend --migrate`
 ├── 📂 packages/
-│   ├── 📂 api-client/            # Cliente HTTP e fetch wrappers
-│   ├── 📂 db/                    # Drizzle schema + migrations + client
-│   ├── 📂 models/                # Zod schemas e tipos TypeScript
-│   └── 📂 services/              # Serviços core (auth, configs, criptografia)
+│   ├── 📂 api-client/            # Cliente HTTP do front
+│   └── 📂 models/                # Schemas Zod e tipos TypeScript do front
 │
+├── Cargo.toml                    # Workspace Rust (backend-rs + bot-rs)
 ├── docker-compose.yml            # 3 serviços (backend + frontend + bot)
 ├── pnpm-workspace.yaml
 └── tsconfig.base.json
@@ -188,7 +186,7 @@ flowchart LR
 
   subgraph awl_network["🐳 Docker · awl_network"]
     NGINX["nginx<br/>moneyapp_frontend:80"]
-    API["Express + Drizzle<br/>moneyapp_backend:3000"]
+    API["Rust · axum + sqlx<br/>moneyapp_backend:3000"]
     BOT["Telegram Bot<br/>lbs_moneyapp_bot"]
     PG["PostgreSQL<br/>server_db_postgres:5432<br/>database 'moneyapp'"]
   end
@@ -404,7 +402,7 @@ O bot do Telegram (`lbs_moneyapp_bot`) é um **cliente HTTP do backend** — con
 > [!IMPORTANT]
 > O bot **não tem mais `.env` próprio**. Até 07/2026 ele vivia numa subpasta aninhada (`apps/bot/MoneyAPP_BOT/`, um repo git separado — resquício de migração, removida em 28/07/2026) e lia um `.env` de lá; hoje o código está direto em `apps/bot/` e os três serviços usam o mesmo par `env_file: [../shared.env, .env]`, e as variáveis do bot (`TELEGRAM_BOT_TOKEN`, `LOGINHUB_API_URL`, `LOGINHUB_APP_ID`, `OLLAMA_MODEL`, `OLLAMA_TEXT_MODEL`) moram no **`.env` da raiz do MoneyAPP**. `BOT_SERVICE_KEY`, `GROQ_API_KEY` e `OLLAMA_URL` vêm do `../shared.env`; `BACKEND_URL` vem do bloco `environment:` do compose, que tem precedência sobre `env_file`. Desde 07/10/2026 o texto transcrito do áudio é interpretado pelo **OmniRoute** (`OMNIROUTE_URL`, `OMNIROUTE_API_KEY`, `OMNIROUTE_TEXT_MODEL`, do `../shared.env`), não mais pelo Ollama — no bot, o Ollama ficou só para a visão; o `OLLAMA_TEXT_MODEL` continua sendo usado pelo backend.
 >
-> Isso é seguro para o backend porque ele valida ambiente com `z.object()` **sem** `.strict()` (`packages/services/src/config/env.ts`) — chave desconhecida é descartada em silêncio, não rejeitada.
+> Isso é seguro para o backend porque ele valida ambiente com `z.object()` **sem** `.strict()` (`apps/backend-rs/src/config.rs`) — chave desconhecida é descartada em silêncio, não rejeitada.
 >
 > Ao adicionar variável do bot, cuidado com `OLLAMA_MODEL`: aqui é o modelo de **visão** (OCR de comprovante), e o LBSTTSAPP usa a mesma variável com outro modelo de visão. Como cada app escolhe o seu, ela nunca pode subir para o `shared.env`.
 
@@ -443,37 +441,26 @@ A integração é **bidirecional em leitura** e toda **interna** à rede Docker 
 
 ---
 
-## 🗃️ Migrations — regras que o histórico ensinou
+## 🗃️ Migrations
 
-O diretório `packages/db/drizzle/` começa em `0000_baseline.sql` (27/08/2026),
-gerado do schema e **validado contra a produção**: colunas, índices,
-constraints e enums idênticos. As 19 migrations anteriores estão em
-`packages/db/drizzle_arquivo/`, com o `LEIA-ME.md` explicando por que saíram.
-
-Resumo: a cadeia antiga **não reconstruía o banco**. Num banco vazio ela
-falhava em `0010` com `relation "user_settings" does not exist` — a tabela
-existia em produção sem nunca ter sido criada por migration. Havia ainda dois
-arquivos para cada número de 0011 a 0014, e quatro deles eram cirurgia de dados
-com ID de usuário cravado (`... WHERE loginhub_id NOT IN (12, 10, 6)`), que num
-banco novo apagaria dados de qualquer outro usuário.
+O SQL mora em `db/migrations/` (`0000_baseline.sql` … `0005_empresa_logo.sql`) e é aplicado em ordem de nome por
+`moneyapp-backend --migrate` (a imagem leva a pasta em `/app/migrations`; fora do Docker use `MIGRATIONS_DIR`).
+O controle fica na tabela `_migracoes`; um banco que já existia antes dela tem as migrações atuais marcadas como
+aplicadas sem rodar de novo. Até 02/12/2026 o schema vinha do Drizzle (Node); a fonte agora é o próprio SQL, escrito à mão.
 
 **As três regras:**
 
-1. **Migration aplicada não se edita.** Precisa mudar? `pnpm db:generate` cria
-   a próxima.
-2. **Limpeza de dados pontual não é migration.** Vai para script avulso, fora
-   de `drizzle/`.
-3. **Schema não se altera à mão no psql.** Foi assim que `user_settings` e o
-   índice `telegram_link_tokens_expira_idx` passaram a existir sem o repositório
-   saber — e é exatamente o que quebrou a cadeia.
+1. **Migration aplicada não se edita.** Mudança de schema = arquivo novo com o próximo número, idempotente
+   (`IF NOT EXISTS`).
+2. **Limpeza de dados pontual não é migration.** Vai para script avulso (`~/sh`), fora de `db/migrations/`.
+3. **Schema não se altera à mão no psql.** Foi assim que a cadeia antiga deixou de reconstruir o banco.
 
 Para conferir que o banco reconstrói, sem tocar em produção:
 
 ```bash
-docker exec server_db_postgres psql -U admin_root -d postgres \
-  -c "CREATE DATABASE moneyapp_migtest"
-DATABASE_URL='<dsn>/moneyapp_migtest' pnpm --filter @moneyapp/db run db:migrate
-# depois compare com pg_dump -s e descarte o banco
+docker exec server_db_postgres psql -U admin_root -d postgres -c "CREATE DATABASE moneyapp_migtest"
+DATABASE_URL='<dsn>/moneyapp_migtest' MIGRATIONS_DIR=db/migrations cargo run -p moneyapp-backend -- --migrate
+# depois descarte o banco
 ```
 
 ---
@@ -618,28 +605,27 @@ cp .env.example .env
 #   → LOGINHUB_API_URL URL da API do LoginHub
 #   → BOT_SERVICE_KEY  Chave de comunicação entre serviços para bot
 
-# 3️⃣  Instale dependências
+# 3️⃣  Instale dependências (front) e compile o Rust
 pnpm install
+cargo build               # back-end e bot
 
-# 4️⃣  Gere e aplique as migrations
-pnpm db:generate          # gera SQL a partir do schema Drizzle
-pnpm db:migrate           # aplica no PostgreSQL (database "moneyapp")
+# 4️⃣  Aplique as migrations
+pnpm db:migrate           # moneyapp-backend --migrate (database "moneyapp")
 
 # 5️⃣  Inicie o dev server
-pnpm dev                  # backend :3000 + frontend :5173
+cargo run -p moneyapp-backend   # API :3000
+pnpm --filter @moneyapp/frontend dev   # front :5173
 ```
 
 ### Scripts Disponíveis
 
 | Script | Descrição |
 | ------ | --------- |
-| `pnpm dev` | ▶️ Backend + Frontend em paralelo (hot reload) |
+| `pnpm dev` | ▶️ Frontend (hot reload); o back-end roda com `cargo run -p moneyapp-backend` |
 | `pnpm build` | 📦 Build de produção de todos os workspaces |
 | `pnpm lint` | 🔍 Lint em todos os workspaces |
 | `pnpm typecheck` | ✅ Verificação de tipos TypeScript |
-| `pnpm db:generate` | 🗃️ Gera SQL das migrations a partir do schema |
 | `pnpm db:migrate` | 🚀 Aplica migrations pendentes no banco |
-| `pnpm db:studio` | 🎛️ Abre o Drizzle Studio (interface visual do DB) |
 
 ---
 

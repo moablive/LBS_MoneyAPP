@@ -1,5 +1,5 @@
 # Workspace Rust do MoneyAPP (02/12/2026, pedido do dono: back-end e bot em Rust).
-# Substitui apps/backend e apps/bot (Node) quando a paridade estiver comprovada.
+# Back-end e bot em Rust (o Node saiu em 02/12/2026).
 [workspace]
 members = ["apps/backend-rs", "apps/bot-rs"]
 resolver = "2"

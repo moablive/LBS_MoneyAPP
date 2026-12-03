@@ -76,13 +76,13 @@ services:
 
   lbs_moneyapp_bot:
     build:
-      context: apps/bot
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/bot-rs/Dockerfile
     container_name: lbs_moneyapp_bot
     # Regra 14 do Ômega: camada e tecnologia (tela Gocker do Escritórios 3D)
     labels:
       awl.camada: "back"
-      awl.tecnologia: "node"
+      awl.tecnologia: "rust"
     env_file:
     # Mesmo par de env_file dos outros serviços: infra comum no shared (NODE_ENV,
     # BOT_SERVICE_KEY, GROQ_API_KEY, OLLAMA_URL) + o .env do app, que traz

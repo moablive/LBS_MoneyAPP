@@ -1,7 +1,0 @@
-.git
-.gitignore
-.env
-.env.example
-node_modules
-dist
-README.md
