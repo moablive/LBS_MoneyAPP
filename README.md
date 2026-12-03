@@ -475,7 +475,7 @@ desenvolver existe o `docker-compose.dev.yml`, que **não** é usado por
 pnpm docker:dev     # docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 ```
 
-Editou no host, o container reage: `tsx watch` reinicia o backend em ~1 s, e o
+Editou no host, o container reage: o
 Vite troca o módulo no navegador sem recarregar a página.
 
 | Serviço | Onde responde em dev |
