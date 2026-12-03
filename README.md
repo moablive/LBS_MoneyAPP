@@ -9,7 +9,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-5b8cff?style=flat-square&labelColor=11151f" alt="Version" />
-  <img src="https://img.shields.io/badge/node-%3E%3D20.10-22c55e?style=flat-square&logo=nodedotjs&labelColor=11151f" alt="Node" />
+  <img src="https://img.shields.io/badge/backend-Rust-000000?style=flat-square&logo=rust&labelColor=11151f" alt="Rust" />
+  <img src="https://img.shields.io/badge/node-%3E%3D20.10-22c55e?style=flat-square&logo=nodedotjs&labelColor=11151f" alt="Node (front)" />
   <img src="https://img.shields.io/badge/pnpm-%3E%3D9.0-f69220?style=flat-square&logo=pnpm&labelColor=11151f" alt="pnpm" />
   <img src="https://img.shields.io/badge/license-private-7a8499?style=flat-square&labelColor=11151f" alt="License" />
   <img src="https://img.shields.io/badge/deploy-docker-2496ED?style=flat-square&logo=docker&labelColor=11151f" alt="Docker" />
@@ -21,7 +22,7 @@
 
 <p align="center">
   <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=vue,ts,tailwind,vite,pinia,express,nodejs,postgres,docker,nginx&theme=dark" alt="Tech Stack" />
+    <img src="https://skillicons.dev/icons?i=vue,ts,tailwind,vite,pinia,rust,postgres,docker,nginx&theme=dark" alt="Tech Stack" />
   </a>
 </p>
 
