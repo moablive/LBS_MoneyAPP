@@ -223,7 +223,7 @@ fn consumidores(cfg: &Config) -> Vec<Consumer> {
         None => vec![Consumer {
             id: "internal".into(),
             secret: cfg.bot_service_key.clone(),
-            scopes: vec!["calendar.read".into(), "receipt.read".into()],
+            scopes: vec!["calendar.read".into(), "receipt.read".into(), "perfil.foto".into()],
         }],
         Some(bruto) => bruto
             .split(';')
